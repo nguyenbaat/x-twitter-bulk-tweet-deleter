@@ -684,7 +684,7 @@
         display: flex;
         align-items: flex-start;
         gap: 8px;
-        padding: 10px 16px 12px;
+        padding: 10px 16px 8px;
         border-top: 1px solid rgba(255, 255, 255, 0.06);
         font-size: 11px;
         line-height: 1.45;
@@ -694,6 +694,25 @@
         flex: none;
         margin-top: 1px;
         color: #8b949e;
+      }
+      .author-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 16px 12px 38px;
+        font: 400 11px/1.2 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        color: #6f7782;
+      }
+      .author-link {
+        color: #9ba3ad;
+        text-decoration: none;
+        transition: color 140ms ease;
+      }
+      .author-link:hover {
+        color: #eef1f4;
+        text-decoration: underline;
+        text-underline-offset: 2px;
       }
       .panel :focus-visible, .modal :focus-visible {
         outline: 2px solid #eef1f4;
@@ -968,8 +987,26 @@
     svgIcon(["M12 9v4", "M12 17h.01", "M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"], 14),
     footText
   );
+  const authorLink = el("a", {
+    class: "author-link",
+    href: "https://github.com/nguyenbaat/x-twitter-bulk-tweet-deleter",
+    target: "_blank",
+    rel: "noopener noreferrer",
+    text: "nguyenbaat"
+  });
+  const repoLink = el("a", {
+    class: "author-link",
+    href: "https://github.com/nguyenbaat/x-twitter-bulk-tweet-deleter",
+    target: "_blank",
+    rel: "noopener noreferrer",
+    text: "GitHub ↗"
+  });
+  const authorRow = el("div", { class: "author-row" },
+    el("span", {}, "by ", authorLink),
+    repoLink
+  );
 
-  panel.append(header, el("div", { class: "body" }, scope, speedBlock, statsBlock, card, actions, stopBtn), footnote);
+  panel.append(header, el("div", { class: "body" }, scope, speedBlock, statsBlock, card, actions, stopBtn), footnote, authorRow);
 
   // Custom Shadow DOM confirmation dialog (avoids native window.prompt and X's modal checks).
   const modalTitle = el("h2", { class: "modal-title", id: "xf12-confirm-title" });

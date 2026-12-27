@@ -116,3 +116,5 @@ The script itself makes no external requests and checks profile ownership, neste
 ## License
 
 Released under the [MIT License](./LICENSE).
+
+Created by [nguyenbaat](https://github.com/nguyenbaat/x-twitter-bulk-tweet-deleter).

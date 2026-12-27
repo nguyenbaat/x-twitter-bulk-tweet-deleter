@@ -424,13 +424,24 @@
       display: flex;
       gap: 8px;
       align-items: flex-start;
-      padding: 10px 16px 12px;
+      padding: 10px 16px 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 11px;
       line-height: 1.45;
       color: #7c8590;
     }
     .mp-foot svg { flex: none; margin-top: 1px; color: #8b949e; }
+    .mp-author-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 16px 12px 38px;
+      font: 400 11px/1.2 var(--mono);
+      color: #6f7782;
+    }
+    .mp-author-row a { color: #9ba3ad; text-decoration: none; }
+    .mp-author-row a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
 
     /* Custom confirmation modal preview */
     @keyframes mp-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -835,6 +846,10 @@
               </svg>
               <span id="mpFoot">Permanent deletion. X may suspend accounts using automation. Back up your archive first.</span>
             </div>
+            <div class="mp-author-row">
+              <span>by <a href="https://github.com/nguyenbaat/x-twitter-bulk-tweet-deleter" target="_blank" rel="noopener noreferrer">nguyenbaat</a></span>
+              <a href="https://github.com/nguyenbaat/x-twitter-bulk-tweet-deleter" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
           </div>
         </div>
       </section>
@@ -907,7 +922,7 @@
     </main>
 
     <footer>
-      <span data-i18n="footerLeft">X-F12 · Local Shadow DOM utility</span>
+      <span><span data-i18n="footerLeft">X-F12 · Local Shadow DOM utility</span> · by <a href="https://github.com/nguyenbaat/x-twitter-bulk-tweet-deleter" target="_blank" rel="noopener noreferrer">nguyenbaat</a></span>
       <span data-i18n="footerRight">Supports both English and Vietnamese x.com interfaces</span>
     </footer>
   </div>
