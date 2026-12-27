@@ -8,7 +8,9 @@ A free, self-contained browser console script that opens a floating Shadow DOM c
 - **Adjustable speed presets** (`Safe`, `Balanced`, `Fast`, and `Custom` millisecond delays).
 - **Works on both English and Vietnamese `x.com` interfaces.**
 
-![X-F12 running on x.com with account handle redacted](./assets/panel-running.png)
+| Preview & speed controls | Custom confirmation dialog | Running state |
+| :---: | :---: | :---: |
+| ![X-F12 preview panel with speed presets and redacted handle](./assets/panel-preview.png) | ![X-F12 dark confirmation modal with redacted handle](./assets/confirm-modal.png) | ![X-F12 running state with redacted handle](./assets/panel-running.png) |
 
 > Live page & one-click copy: [nguyenbaat.github.io/x-twitter-bulk-tweet-deleter](https://nguyenbaat.github.io/x-twitter-bulk-tweet-deleter/) · Source: [`x-f12.js`](./x-f12.js)
 
