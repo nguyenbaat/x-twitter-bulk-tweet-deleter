@@ -1,0 +1,1488 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete Tweets on X (Twitter) for Free – Bulk Tweet Deleter (X-F12)</title>
+  <meta name="description" content="Free local DevTools Console script to bulk delete tweets, replies, and reposts on X (Twitter) with no API key required. Custom confirmation dialog, speed controls, and EN/VI toggle.">
+  <style>
+    :root {
+      --bg: #08090b;
+      --surface: #0f1114;
+      --surface-2: #16191e;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef1f4;
+      --text-2: #a0a8b1;
+      --text-3: #6f7782;
+      --danger: #b42338;
+      --danger-hover: #c82c42;
+      --amber: #f0d08a;
+      --amber-ink: #261b04;
+      --ok: #4fa87c;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg); color: var(--text); color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.55;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+
+    .wrap {
+      width: min(1000px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-link {
+      font-size: 13px;
+      color: var(--text-2);
+      text-decoration: none;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: color 140ms ease, background-color 140ms ease;
+    }
+    .nav-link:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .lang-switch {
+      appearance: none;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-2);
+      font: 500 11px/1 var(--mono);
+      cursor: pointer;
+      transition: color 140ms ease, background-color 140ms ease;
+    }
+    .lang-switch:hover { color: var(--text); background: var(--surface-2); }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 48px;
+      align-items: center;
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      font: 400 12px/1.2 var(--mono);
+      color: var(--text-3);
+      margin: 0 0 16px;
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(30px, 4vw, 42px);
+      font-weight: 500;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+    .lead {
+      margin: 0 0 28px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-2);
+      max-width: 48ch;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      appearance: none;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font: 500 14px/1 var(--sans);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+    }
+    .btn:hover { background: #20252d; border-color: rgba(255, 255, 255, 0.24); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--text);
+      border-color: var(--text);
+      color: #0b0d10;
+    }
+    .btn-primary:hover { background: #ffffff; border-color: #ffffff; }
+    .btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
+    .hero-note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    /* Interactive Panel Preview */
+    .stage {
+      background: #0b0d10;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .stage-label {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 400 11px/1 var(--mono);
+      color: var(--text-3);
+    }
+    .reset-demo {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font: 400 11px/1 var(--mono);
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .reset-demo:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+
+    .mock-panel {
+      width: 100%;
+      max-width: 348px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.52);
+      overflow: hidden;
+    }
+    .mp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 12px 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .mp-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .mp-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 4px;
+      flex: none;
+      background: var(--ok);
+      transition: background-color 160ms ease;
+    }
+    .mock-panel[data-state="empty"] .mp-dot { background: #6f7782; }
+    .mock-panel[data-state="running"] .mp-dot { background: #d8a24a; }
+    .mock-panel[data-state="stopped"] .mp-dot { background: #b48a46; }
+    .mp-handle { font-size: 14px; font-weight: 500; white-space: nowrap; }
+    .mp-tab { font-size: 12px; color: #8b949e; white-space: nowrap; }
+    .mp-tab::before { content: "·"; margin-right: 6px; color: #555d66; }
+    .mp-head-actions { display: flex; align-items: center; gap: 4px; }
+    .mp-lang {
+      appearance: none;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: transparent;
+      color: #b7bec6;
+      font: 500 11px/1 var(--mono);
+      cursor: pointer;
+    }
+    .mp-lang:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+    .mp-close {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      color: #9ba3ad;
+    }
+    .mp-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .mp-scope { display: flex; flex-direction: column; gap: 4px; }
+    .mp-check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 32px;
+      padding: 4px 8px;
+      margin: 0 -8px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #d0d7de;
+      cursor: pointer;
+      user-select: none;
+    }
+    .mp-check:hover { background: rgba(255, 255, 255, 0.04); }
+    .mp-check input {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      flex: none;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: var(--surface-2);
+      position: relative;
+      cursor: pointer;
+    }
+    .mp-check input:checked { background: var(--text); border-color: var(--text); }
+    .mp-check input:checked::after {
+      content: "";
+      position: absolute;
+      left: 4.5px;
+      top: 1.5px;
+      width: 4.5px;
+      height: 8.5px;
+      border: solid #0f1114;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    .mp-speed { display: flex; flex-direction: column; gap: 6px; }
+    .mp-speed-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #8b949e;
+    }
+    .mp-speed-est { font: 400 11px/1.2 var(--mono); font-variant-numeric: tabular-nums; color: #8b949e; }
+    .mp-seg {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2px;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .mp-seg-btn {
+      appearance: none;
+      height: 26px;
+      padding: 0 4px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: #8b949e;
+      font: 500 11.5px/1 var(--sans);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mp-seg-btn[aria-pressed="true"] {
+      background: #252b34;
+      border-color: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+    .mp-seg-btn:disabled { opacity: 0.45; cursor: default; }
+    .mp-custom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mp-custom[hidden] { display: none; }
+    .mp-num-field { display: flex; flex-direction: column; gap: 4px; }
+    .mp-num-field label { font-size: 11px; color: #8b949e; }
+    .mp-num-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--surface-2);
+      color: var(--text);
+      font: 500 12px/1 var(--mono);
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+    .mp-num-input:disabled { opacity: 0.45; cursor: default; }
+    .mp-stats-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #8b949e;
+      margin-bottom: 8px;
+    }
+    .mp-badge { font: 400 11px/1.2 var(--mono); color: #8b949e; }
+    .mp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mp-stat {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .mp-val {
+      display: block;
+      font: 500 22px/1.1 var(--mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .mp-lbl { font-size: 12px; color: #8b949e; }
+    .mp-card {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 160ms ease;
+    }
+    .mock-panel[data-state="running"] .mp-card { border-color: rgba(216, 162, 74, 0.32); }
+    .mp-card-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .mp-kind { font-weight: 500; color: #d0d7de; }
+    .mp-author { font: 400 12px/1.2 var(--mono); color: #8b949e; }
+    .mp-text { margin: 0; font-size: 13px; line-height: 1.45; color: #c9d1d9; }
+    .mp-hint { margin: 0; font-size: 12px; color: #7c8590; }
+    .mp-actions { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; }
+    .mp-actions[hidden], .mp-stop[hidden], .mp-card-top[hidden], .mp-hint[hidden] { display: none; }
+    .mp-btn {
+      appearance: none;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #1b1f26;
+      color: var(--text);
+      font: 500 13px/1 var(--sans);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mp-btn:hover:not(:disabled) { background: #252b34; }
+    .mp-btn:disabled { opacity: 0.38; cursor: default; }
+    .mp-btn-danger { background: var(--danger); border-color: #c23146; color: #fff; }
+    .mp-btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+    .mp-stop {
+      width: 100%;
+      background: var(--amber);
+      border-color: #e0be72;
+      color: var(--amber-ink);
+    }
+    .mp-stop:hover { background: #f6dc9f; }
+    kbd {
+      font: 500 11px/1 var(--mono);
+      padding: 3px 6px;
+      border-radius: 4px;
+      background: rgba(38, 27, 4, 0.12);
+      border: 1px solid rgba(38, 27, 4, 0.24);
+      color: var(--amber-ink);
+    }
+    .keycap-dark {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text-2);
+    }
+    .mp-foot {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      padding: 10px 16px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      line-height: 1.45;
+      color: #7c8590;
+    }
+    .mp-foot svg { flex: none; margin-top: 1px; color: #8b949e; }
+
+    /* Custom confirmation modal preview */
+    @keyframes mp-fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes mp-modal-in {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .mp-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.64);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      animation: mp-fade 150ms ease;
+    }
+    .mp-backdrop[hidden] { display: none; }
+    .mp-modal {
+      width: min(392px, 100%);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.68);
+      overflow: hidden;
+      animation: mp-modal-in 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .mp-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 12px 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .mp-modal-title-row { display: flex; align-items: center; gap: 8px; }
+    .mp-modal-title-row svg { flex: none; color: #d95a69; }
+    .mp-modal-title { margin: 0; font-size: 15px; font-weight: 500; }
+    .mp-icon-btn {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #9ba3ad;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mp-icon-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+    .mp-modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .mp-modal-desc { margin: 0; font-size: 13px; line-height: 1.5; color: #b7bec6; }
+    .mp-modal-scope {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mp-modal-scope-lbl { font-size: 11px; color: #7c8590; }
+    .mp-modal-scope-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      color: #e6eaee;
+    }
+    .mp-modal-scope-list li { display: flex; align-items: center; gap: 8px; }
+    .mp-modal-scope-list li::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 3px;
+      background: #8b949e;
+      flex: none;
+    }
+    .mp-modal-warn { margin: 0; font-size: 12px; line-height: 1.45; color: #d99aa3; }
+    .mp-modal-field { display: flex; flex-direction: column; gap: 6px; }
+    .mp-modal-field label { font-size: 12px; color: #c9d1d9; }
+    .mp-modal-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--surface-2);
+      color: var(--text);
+      font: 500 13px/1 var(--mono);
+      outline: none;
+      transition: border-color 140ms ease;
+    }
+    .mp-modal-input::placeholder { color: #5e6670; font-weight: 400; }
+    .mp-modal-input:focus { border-color: rgba(255, 255, 255, 0.42); }
+    .mp-modal-input[data-match="true"] { border-color: rgba(79, 168, 124, 0.65); }
+    .mp-modal-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 12px 16px 16px;
+    }
+
+    /* Sections */
+    .section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .section h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+    }
+    .section-desc {
+      margin: 0 0 28px;
+      color: var(--text-2);
+      font-size: 15px;
+      max-width: 60ch;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .step {
+      padding: 20px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .step-num {
+      font: 500 12px/1 var(--mono);
+      color: var(--text-3);
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .step h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .step p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.55;
+    }
+
+    .callout {
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+    .callout strong { color: var(--text); font-weight: 500; }
+    code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text);
+    }
+
+    /* Code Viewer */
+    .code-shell {
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #121519;
+    }
+    .code-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font: 400 12px/1 var(--mono);
+      color: var(--text-2);
+    }
+    .code-size { color: var(--text-3); font-variant-numeric: tabular-nums; }
+    .code-actions { display: flex; gap: 8px; }
+    pre {
+      margin: 0;
+      padding: 16px;
+      max-height: 360px;
+      overflow: auto;
+      font: 400 12.5px/1.6 var(--mono);
+      color: #c9d1d9;
+      tab-size: 2;
+    }
+
+    /* Safety grid */
+    .safety-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .safety-item {
+      padding: 20px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .safety-item h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .safety-item p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.55;
+    }
+
+    footer {
+      padding: 28px 0 40px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; gap: 36px; padding: 40px 0; }
+      .steps { grid-template-columns: 1fr; }
+      .safety-grid { grid-template-columns: 1fr; }
+      .nav-link.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+          <path d="M8 9l4 6"></path>
+          <path d="M12 9l-4 6"></path>
+          <path d="M14 15h3"></path>
+        </svg>
+        <span>X-F12</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a class="nav-link hide-sm" href="#how" data-i18n="navHow">How to use</a>
+        <a class="nav-link hide-sm" href="#source" data-i18n="navSource">Source</a>
+        <a class="nav-link hide-sm" href="#safety" data-i18n="navSafety">Safety</a>
+        <a class="nav-link" href="https://github.com/nguyenbaat/x-twitter-bulk-tweet-deleter" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-link hide-sm" href="./x-f12.js" target="_blank" rel="noopener">x-f12.js</a>
+        <button class="lang-switch" id="pageLangBtn" type="button" aria-label="Switch language">EN</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow" data-i18n="eyebrow">DevTools Console script · x.com</p>
+          <h1 data-i18n="heroTitle">Review and clear your x.com timeline from DevTools</h1>
+          <p class="lead" data-i18n="heroLead">
+            Paste a single self-contained script into Chrome or Edge Console on your own profile. Nothing is deleted until you preview, select scope, and type your handle.
+          </p>
+          <div class="cta-row">
+            <button class="btn btn-primary" id="heroCopyBtn" type="button">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span data-i18n="copyScript">Copy script</span>
+            </button>
+            <a class="btn" href="./x-f12.js" download="x-f12.js" data-i18n="downloadJs">Download x-f12.js</a>
+          </div>
+          <p class="hero-note" data-i18n="heroNote">DOM only. No API tokens, cookies, build step, or external requests.</p>
+        </div>
+
+        <div class="stage" aria-label="Interactive panel preview">
+          <div class="stage-label">
+            <span data-i18n="previewLabel">Interactive preview (sample data)</span>
+            <button class="reset-demo" id="resetDemoBtn" type="button" data-i18n="resetPreview">Reset</button>
+          </div>
+          <div class="mock-panel" id="mockPanel" data-state="ready">
+            <div class="mp-header">
+              <div class="mp-id">
+                <span class="mp-dot" aria-hidden="true"></span>
+                <span class="mp-handle">@alex_dev</span>
+                <span class="mp-tab" id="mpTab">Posts</span>
+              </div>
+              <div class="mp-head-actions">
+                <button class="mp-lang" id="mpLangBtn" type="button">EN</button>
+                <span class="mp-close" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                  </svg>
+                </span>
+              </div>
+            </div>
+            <div class="mp-body">
+              <div class="mp-scope">
+                <label class="mp-check">
+                  <input type="checkbox" id="mpPosts" checked>
+                  <span id="mpPostsText">Delete my posts, quotes, and replies</span>
+                </label>
+                <label class="mp-check">
+                  <input type="checkbox" id="mpReposts" checked>
+                  <span id="mpRepostsText">Undo my reposts</span>
+                </label>
+              </div>
+              <div class="mp-speed">
+                <div class="mp-speed-meta">
+                  <span id="mpSpeedLbl">Speed</span>
+                  <span class="mp-speed-est" id="mpSpeedEst">~2.5s / item</span>
+                </div>
+                <div class="mp-seg" role="group" aria-label="Speed preset">
+                  <button class="mp-seg-btn" type="button" data-speed="safe" aria-pressed="true">Safe</button>
+                  <button class="mp-seg-btn" type="button" data-speed="balanced" aria-pressed="false">Balanced</button>
+                  <button class="mp-seg-btn" type="button" data-speed="fast" aria-pressed="false">Fast</button>
+                  <button class="mp-seg-btn" type="button" data-speed="custom" aria-pressed="false">Custom</button>
+                </div>
+                <div class="mp-custom" id="mpCustom" hidden>
+                  <div class="mp-num-field">
+                    <label for="mpDelayMs" id="mpDelayLbl">Item delay (ms)</label>
+                    <input class="mp-num-input" id="mpDelayMs" type="number" min="0" max="30000" step="50" value="550">
+                  </div>
+                  <div class="mp-num-field">
+                    <label for="mpScrollMs" id="mpScrollLbl">Scroll wait (ms)</label>
+                    <input class="mp-num-input" id="mpScrollMs" type="number" min="200" max="30000" step="50" value="1000">
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="mp-stats-meta">
+                  <span id="mpMeta">Detected on screen</span>
+                  <span class="mp-badge" id="mpBadge">Ready</span>
+                </div>
+                <div class="mp-grid">
+                  <div class="mp-stat">
+                    <span class="mp-val" id="mpStat1">2</span>
+                    <span class="mp-lbl" id="mpStat1Lbl">Posts</span>
+                  </div>
+                  <div class="mp-stat">
+                    <span class="mp-val" id="mpStat2">1</span>
+                    <span class="mp-lbl" id="mpStat2Lbl">Reposts</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mp-card">
+                <div class="mp-card-top" id="mpCardTop">
+                  <span class="mp-kind" id="mpKind">Next · Delete post</span>
+                  <span class="mp-author" id="mpAuthor">@alex_dev</span>
+                </div>
+                <p class="mp-text" id="mpText"></p>
+                <p class="mp-hint" id="mpHint"></p>
+              </div>
+              <div class="mp-actions" id="mpActions">
+                <button class="mp-btn" id="mpPreviewBtn" type="button">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"></path>
+                  </svg>
+                  <span id="mpPreviewText">Preview</span>
+                </button>
+                <button class="mp-btn" id="mpOneBtn" type="button">Run 1</button>
+                <button class="mp-btn mp-btn-danger" id="mpRunBtn" type="button">Run all</button>
+              </div>
+              <button class="mp-btn mp-stop" id="mpStopBtn" type="button" hidden>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 6h12v12H6z"></path>
+                </svg>
+                <span id="mpStopText">Stop</span>
+                <kbd>Esc</kbd>
+              </button>
+            </div>
+            <div class="mp-foot">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 9v4M12 17h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              </svg>
+              <span id="mpFoot">Permanent deletion. X may suspend accounts using automation. Back up your archive first.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how">
+        <h2 data-i18n="howTitle">How to use</h2>
+        <p class="section-desc" data-i18n="howDesc">Copy and paste directly into DevTools to avoid X Content Security Policy restrictions on remote script execution.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">01</div>
+            <h3 data-i18n="step1Title">Open your profile on x.com</h3>
+            <p data-i18n="step1Body">Go to https://x.com/&lt;your-handle&gt; or /with_replies and wait for your timeline to finish loading.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">02</div>
+            <h3 data-i18n="step2Title">Paste into DevTools Console</h3>
+            <p data-i18n="step2Body">Press F12, open Console, paste x-f12.js, and press Enter. Or save it once inside Sources → Snippets to reuse offline.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">03</div>
+            <h3 data-i18n="step3Title">Preview, test 1, then run</h3>
+            <p data-i18n="step3Body">Check the detected count and preview card. Try Run 1 first, then type @your-handle in the prompt to confirm.</p>
+          </div>
+        </div>
+        <div class="callout" data-i18n-html="cspNote">
+          <strong>About GitHub raw loading:</strong> X may block <code>fetch()</code> and <code>eval()</code> through CSP headers. Copy-pasting from this page (or saving a Chrome/Edge DevTools Snippet) is the reliable path that always works.
+        </div>
+      </section>
+
+      <section class="section" id="source">
+        <h2 data-i18n="sourceTitle">Source code</h2>
+        <p class="section-desc" data-i18n="sourceDesc">Inspect the full script before running it. English is active by default, with an EN/VI toggle inside the panel.</p>
+        <div class="code-shell">
+          <div class="code-bar">
+            <div class="code-meta">
+              <span>x-f12.js</span>
+              <span class="code-size" id="codeMeta">—</span>
+            </div>
+            <div class="code-actions">
+              <button class="btn btn-sm" id="copySourceBtn" type="button" data-i18n="copy">Copy</button>
+              <a class="btn btn-sm" href="./x-f12.js" download="x-f12.js" data-i18n="download">Download</a>
+            </div>
+          </div>
+          <pre><code id="codeView">Loading x-f12.js...</code></pre>
+        </div>
+      </section>
+
+      <section class="section" id="safety">
+        <h2 data-i18n="safetyTitle">Safety guardrails</h2>
+        <p class="section-desc" data-i18n="safetyDesc">Built to fail closed instead of clicking the wrong button when X changes layout or shows a warning.</p>
+        <div class="safety-grid">
+          <div class="safety-item">
+            <h3 data-i18n="safe1Title">No network or credentials</h3>
+            <p data-i18n="safe1Body">Zero fetch calls, cookies, auth tokens, or external servers. Only standard DOM reads, scroll calls, and button clicks inside your active tab.</p>
+          </div>
+          <div class="safety-item">
+            <h3 data-i18n="safe2Title">Profile and dialog verification</h3>
+            <p data-i18n="safe2Body">Checks your navigation profile link against the URL handle, ignores quote tweets and nested cards, and confirms the delete modal text before clicking.</p>
+          </div>
+          <div class="safety-item">
+            <h3 data-i18n="safe3Title">Instant stop triggers</h3>
+            <p data-i18n-html="safe3Body">Stops immediately on <kbd class="keycap-dark">Esc</kbd>, clicking anywhere outside the panel, hiding the tab, changing URL, or detecting rate-limit warnings.</p>
+          </div>
+          <div class="safety-item">
+            <h3 data-i18n="safe4Title">Permanent action &amp; X policy</h3>
+            <p data-i18n="safe4Body">Deleted posts cannot be recovered. Request and download your X archive before running bulk actions, as X may limit automated accounts.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span data-i18n="footerLeft">X-F12 · Local Shadow DOM utility</span>
+      <span data-i18n="footerRight">Supports both English and Vietnamese x.com interfaces</span>
+    </footer>
+  </div>
+
+  <div class="mp-backdrop" id="demoBackdrop" hidden>
+    <div class="mp-modal" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
+      <div class="mp-modal-header">
+        <div class="mp-modal-title-row">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 9v4M12 17h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          </svg>
+          <h2 class="mp-modal-title" id="demoModalTitle">Confirm full run</h2>
+        </div>
+        <button class="mp-icon-btn" id="demoModalClose" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="mp-modal-body">
+        <p class="mp-modal-desc" id="demoModalDesc"></p>
+        <div class="mp-modal-scope">
+          <span class="mp-modal-scope-lbl" id="demoModalScopeLbl">Selected scope</span>
+          <ul class="mp-modal-scope-list" id="demoModalScopeList"></ul>
+        </div>
+        <p class="mp-modal-warn" id="demoModalWarn"></p>
+        <div class="mp-modal-field">
+          <label for="demoModalInput" id="demoModalInputLbl"></label>
+          <input class="mp-modal-input" id="demoModalInput" type="text" autocomplete="off" spellcheck="false" placeholder="@alex_dev">
+        </div>
+      </div>
+      <div class="mp-modal-footer">
+        <button class="mp-btn" id="demoModalCancel" type="button">Cancel</button>
+        <button class="mp-btn mp-btn-danger" id="demoModalOk" type="button" disabled>Confirm &amp; run</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const PAGE_COPY = {
+        en: {
+          navHow: "How to use",
+          navSource: "Source",
+          navSafety: "Safety",
+          eyebrow: "DevTools Console script · x.com",
+          heroTitle: "Review and clear your x.com timeline from DevTools",
+          heroLead: "Paste a single self-contained script into Chrome or Edge Console on your own profile. Nothing is deleted until you preview, select scope, and type your handle.",
+          copyScript: "Copy script",
+          copied: "Copied",
+          copyFailed: "Open x-f12.js to copy",
+          downloadJs: "Download x-f12.js",
+          heroNote: "DOM only. No API tokens, cookies, build step, or external requests.",
+          previewLabel: "Interactive preview (sample data)",
+          resetPreview: "Reset",
+          howTitle: "How to use",
+          howDesc: "Copy and paste directly into DevTools to avoid X Content Security Policy restrictions on remote script execution.",
+          step1Title: "Open your profile on x.com",
+          step1Body: "Go to https://x.com/<your-handle> or /with_replies and wait for your timeline to finish loading.",
+          step2Title: "Paste into DevTools Console",
+          step2Body: "Press F12, open Console, paste x-f12.js, and press Enter. Or save it once inside Sources → Snippets to reuse offline.",
+          step3Title: "Preview, test 1, then run",
+          step3Body: "Check the detected count and preview card. Try Run 1 first, then type @your-handle in the prompt to confirm.",
+          cspNote: "<strong>About GitHub raw loading:</strong> X may block <code>fetch()</code> and <code>eval()</code> through CSP headers. Copy-pasting from this page (or saving a Chrome/Edge DevTools Snippet) is the reliable path that always works.",
+          sourceTitle: "Source code",
+          sourceDesc: "Inspect the full script before running it. English is active by default, with an EN/VI toggle inside the panel.",
+          copy: "Copy",
+          download: "Download",
+          safetyTitle: "Safety guardrails",
+          safetyDesc: "Built to fail closed instead of clicking the wrong button when X changes layout or shows a warning.",
+          safe1Title: "No network or credentials",
+          safe1Body: "Zero fetch calls, cookies, auth tokens, or external servers. Only standard DOM reads, scroll calls, and button clicks inside your active tab.",
+          safe2Title: "Profile and dialog verification",
+          safe2Body: "Checks your navigation profile link against the URL handle, ignores quote tweets and nested cards, and confirms the delete modal text before clicking.",
+          safe3Title: "Instant stop triggers",
+          safe3Body: 'Stops immediately on <kbd class="keycap-dark">Esc</kbd>, clicking anywhere outside the panel, hiding the tab, changing URL, or detecting rate-limit warnings.',
+          safe4Title: "Permanent action & X policy",
+          safe4Body: "Deleted posts cannot be recovered. Request and download your X archive before running bulk actions, as X may limit automated accounts.",
+          footerLeft: "X-F12 · Local Shadow DOM utility",
+          footerRight: "Supports both English and Vietnamese x.com interfaces",
+          fileFallback: "Could not load ./x-f12.js over this protocol (e.g. file://). Host via GitHub Pages or open x-f12.js directly."
+        },
+        vi: {
+          navHow: "Cách dùng",
+          navSource: "Mã nguồn",
+          navSafety: "An toàn",
+          eyebrow: "Script DevTools Console · x.com",
+          heroTitle: "Xem trước và dọn bài trên hồ sơ x.com ngay từ DevTools",
+          heroLead: "Dán một file script độc lập vào Console của Chrome hoặc Edge trên chính hồ sơ của bạn. Chưa có gì bị xoá cho tới khi bạn xem trước, chọn phạm vi và gõ xác nhận @handle.",
+          copyScript: "Sao chép script",
+          copied: "Đã chép",
+          copyFailed: "Mở x-f12.js để chép",
+          downloadJs: "Tải x-f12.js",
+          heroNote: "Thuần DOM. Không token API, cookie, bước build hay máy chủ ngoài.",
+          previewLabel: "Xem trước tương tác (dữ liệu mẫu)",
+          resetPreview: "Đặt lại",
+          howTitle: "Cách dùng",
+          howDesc: "Nên sao chép và dán trực tiếp vào DevTools để tránh lỗi CSP trên x.com khi gọi script từ xa.",
+          step1Title: "Mở hồ sơ của bạn trên x.com",
+          step1Body: "Truy cập https://x.com/<username> hoặc /with_replies và chờ trang tải xong bài viết.",
+          step2Title: "Dán vào DevTools Console",
+          step2Body: "Nhấn F12, mở Console, dán x-f12.js rồi nhấn Enter. Hoặc lưu 1 lần trong Sources → Snippets để dùng lại ngoại tuyến.",
+          step3Title: "Xem lại, thử 1 mục rồi chạy",
+          step3Body: "Kiểm tra bộ đếm và thẻ xem trước. Nên thử 1 mục trước, sau đó gõ @username để xác nhận.",
+          cspNote: "<strong>Lưu ý khi gọi link Raw GitHub:</strong> x.com có thể chặn <code>fetch()</code> và <code>eval()</code> bằng CSP. Dán trực tiếp từ trang này (hoặc lưu thành DevTools Snippet) là cách ổn định nhất.",
+          sourceTitle: "Mã nguồn",
+          sourceDesc: "Xem toàn bộ code trước khi chạy. Mặc định tiếng Anh và có nút đổi EN/VI ngay trên bảng.",
+          copy: "Sao chép",
+          download: "Tải về",
+          safetyTitle: "Cơ chế an toàn",
+          safetyDesc: "Ưu tiên tự dừng khi giao diện thay đổi hoặc có cảnh báo thay vì bấm nhầm nút.",
+          safe1Title: "Không gọi mạng hay lấy token",
+          safe1Body: "Không fetch, không cookie, không API ẩn hay máy chủ ngoài. Chỉ đọc DOM, cuộn trang và bấm nút trong tab hiện tại.",
+          safe2Title: "Xác minh chính chủ và hộp thoại",
+          safe2Body: "Đối chiếu link Hồ sơ với URL, bỏ qua khung trích dẫn lồng và kiểm tra đúng nội dung hộp thoại trước khi xác nhận xoá.",
+          safe3Title: "Dừng khẩn cấp tức thì",
+          safe3Body: 'Tự dừng khi nhấn <kbd class="keycap-dark">Esc</kbd>, bấm chuột ra ngoài bảng, ẩn tab, đổi URL hoặc gặp cảnh báo giới hạn.',
+          safe4Title: "Xoá vĩnh viễn & chính sách X",
+          safe4Body: "Bài đã xoá không thể khôi phục. Nên tải bản sao lưu (Archive) trước khi chạy hàng loạt vì X có thể giới hạn tài khoản dùng tự động hoá.",
+          footerLeft: "X-F12 · Tiện ích Shadow DOM chạy cục bộ",
+          footerRight: "Nhận diện được cả giao diện x.com tiếng Anh và tiếng Việt",
+          fileFallback: "Không đọc được ./x-f12.js ở giao thức hiện tại (ví dụ file://). Hãy mở qua GitHub Pages hoặc mở thẳng file x-f12.js."
+        }
+      };
+
+      const DEMO_COPY = {
+        en: {
+          tab: "Posts",
+          scopePosts: "Delete my posts, quotes, and replies",
+          scopeReposts: "Undo my reposts",
+          metaDetected: "Detected on screen",
+          metaProcessed: "Processed (UI)",
+          ready: "Ready",
+          empty: "No match",
+          running: "Running",
+          done: "Done",
+          stopped: "Stopped",
+          statPosts: "Posts",
+          statReposts: "Reposts",
+          statDeleted: "Deleted",
+          statUndone: "Undone",
+          nextDelete: "Next · Delete post",
+          nextUndo: "Next · Undo repost",
+          activeDelete: "Deleting post",
+          activeUndo: "Undoing repost",
+          activeHint: "Keep this tab open. Click outside or Esc to stop.",
+          speedLabel: "Speed",
+          speedSafe: "Safe",
+          speedBalanced: "Balanced",
+          speedFast: "Fast",
+          speedCustom: "Custom",
+          speedDelay: "Item delay (ms)",
+          speedScroll: "Scroll wait (ms)",
+          speedWaitFmt: sec => `~${sec}s / item`,
+          speedNote: (name, sec) => `Speed: ${name} (~${sec}s fixed wait)`,
+          scrollHint: "Run all scrolls automatically to load older items.",
+          noItems: "No matching items in view. Toggle scope or click Reset.",
+          doneSingle: "Processed 1 sample item. Click Preview or Reset.",
+          doneAll: "All sample items cleared. Click Reset to replay.",
+          stoppedMsg: "Stopped preview run. Click Reset to replay.",
+          preview: "Preview",
+          runOne: "Run 1",
+          runAll: "Run all",
+          stop: "Stop",
+          foot: "Permanent deletion. X may suspend accounts using automation. Back up your archive first.",
+          cTitleOne: "Confirm single item",
+          cTitleAll: "Confirm full run",
+          cDescOne: "Only the first sample item will be simulated.",
+          cDescAll: "All matching sample items will be simulated in sequence.",
+          cScopeLbl: "Selected scope",
+          cScopePosts: "Posts, quotes, replies (and pinned if shown)",
+          cScopeReposts: "Undo reposts",
+          cWarn: "Preview only — nothing real is deleted on this page.",
+          cInputLbl: "Type @alex_dev to confirm",
+          cCancel: "Cancel",
+          cOkOne: "Confirm 1 item",
+          cOkAll: "Confirm & run"
+        },
+        vi: {
+          tab: "Bài đăng",
+          scopePosts: "Xoá bài của tôi, trích dẫn và trả lời",
+          scopeReposts: "Gỡ lượt đăng lại của tôi",
+          metaDetected: "Đang hiện trên màn hình",
+          metaProcessed: "Theo giao diện",
+          ready: "Sẵn sàng",
+          empty: "Trống",
+          running: "Đang chạy",
+          done: "Xong",
+          stopped: "Đã dừng",
+          statPosts: "Bài viết",
+          statReposts: "Đăng lại",
+          statDeleted: "Đã xoá",
+          statUndone: "Đã gỡ",
+          nextDelete: "Tiếp theo · Xoá bài",
+          nextUndo: "Tiếp theo · Gỡ đăng lại",
+          activeDelete: "Đang xoá bài",
+          activeUndo: "Đang gỡ đăng lại",
+          activeHint: "Giữ tab mở. Bấm ra ngoài hoặc Esc để dừng.",
+          speedLabel: "Tốc độ",
+          speedSafe: "An toàn",
+          speedBalanced: "Cân bằng",
+          speedFast: "Nhanh",
+          speedCustom: "Tuỳ chỉnh",
+          speedDelay: "Nghỉ giữa bài (ms)",
+          speedScroll: "Chờ cuộn (ms)",
+          speedWaitFmt: sec => `~${sec}s / mục`,
+          speedNote: (name, sec) => `Tốc độ: ${name} (~${sec}s chờ cố định)`,
+          scrollHint: "Chạy hết sẽ tự cuộn để tải và xử lý các mục cũ hơn.",
+          noItems: "Chưa thấy mục phù hợp. Bật phạm vi hoặc bấm Đặt lại.",
+          doneSingle: "Đã xử lý 1 mục mẫu. Bấm Xem lại hoặc Đặt lại.",
+          doneAll: "Đã dọn hết dữ liệu mẫu. Bấm Đặt lại để thử lại.",
+          stoppedMsg: "Đã dừng mô phỏng. Bấm Đặt lại để thử lại.",
+          preview: "Xem lại",
+          runOne: "1 mục",
+          runAll: "Chạy hết",
+          stop: "Dừng",
+          foot: "Xoá là vĩnh viễn. X có thể đình chỉ tài khoản dùng tự động hoá. Nên sao lưu trước.",
+          cTitleOne: "Xác nhận xử lý 1 mục",
+          cTitleAll: "Xác nhận chạy toàn bộ",
+          cDescOne: "Chỉ mô phỏng mục mẫu phù hợp đầu tiên.",
+          cDescAll: "Mô phỏng lần lượt toàn bộ mục mẫu phù hợp.",
+          cScopeLbl: "Phạm vi đã chọn",
+          cScopePosts: "Bài viết, trích dẫn, trả lời (và bài ghim nếu có)",
+          cScopeReposts: "Gỡ lượt đăng lại",
+          cWarn: "Chỉ là bản xem trước — không xoá dữ liệu thật trên trang này.",
+          cInputLbl: "Gõ @alex_dev để xác nhận",
+          cCancel: "Huỷ",
+          cOkOne: "Xác nhận 1 mục",
+          cOkAll: "Xác nhận & chạy"
+        }
+      };
+
+      const INITIAL_ITEMS = [
+        { rt: false, author: "alex_dev", snippet: "Shipping a quick cleanup of old build logs before moving the repo over to main." },
+        { rt: true, author: "webplatform", snippet: "Reminder: Shadow DOM keeps injected tools isolated from host page stylesheets." },
+        { rt: false, author: "alex_dev", snippet: "Testing a local archive workflow over the weekend. Notes coming soon." }
+      ];
+
+      let lang = "en";
+      let speedMode = "safe";
+      let sourceCode = "";
+      let demoItems = INITIAL_ITEMS.slice();
+      let demoTimer = null;
+      let demoMode = "detected";
+      let demoState = "ready";
+      let demoResultKey = "";
+      let demoActive = null;
+      let demoDeleted = 0;
+      let demoUndone = 0;
+
+      const DEMO_SPEEDS = {
+        safe: { fixedMs: 2480, tickMs: 900 },
+        balanced: { fixedMs: 1320, tickMs: 600 },
+        fast: { fixedMs: 720, tickMs: 380 }
+      };
+
+      const $ = id => document.getElementById(id);
+      const getDemoEstSec = () => {
+        if (speedMode === "custom") {
+          const n = Number($("mpDelayMs").value);
+          const gap = Number.isFinite(n) ? Math.max(0, Math.min(30000, Math.round(n))) : 550;
+          return ((180 + 450 + gap) / 1000).toFixed(1);
+        }
+        return (DEMO_SPEEDS[speedMode].fixedMs / 1000).toFixed(1);
+      };
+
+      function applyPageLang() {
+        const s = PAGE_COPY[lang];
+        document.documentElement.lang = lang;
+        $("pageLangBtn").textContent = lang.toUpperCase();
+        $("mpLangBtn").textContent = lang.toUpperCase();
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+          const k = el.dataset.i18n;
+          if (s[k]) el.textContent = s[k];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach(el => {
+          const k = el.dataset.i18nHtml;
+          if (s[k]) el.innerHTML = s[k];
+        });
+        if (!sourceCode) $("codeView").textContent = s.fileFallback;
+        renderDemo();
+      }
+
+      function demoCandidates() {
+        const allowPosts = $("mpPosts").checked;
+        const allowReposts = $("mpReposts").checked;
+        return demoItems.filter(item => item.rt ? allowReposts : allowPosts);
+      }
+
+      function renderDemo() {
+        const s = DEMO_COPY[lang];
+        const panel = $("mockPanel");
+        const running = Boolean(demoTimer);
+        const list = demoCandidates();
+        const rtCount = list.filter(i => i.rt).length;
+        const postCount = list.length - rtCount;
+
+        panel.dataset.state = demoState;
+        $("mpTab").textContent = s.tab;
+        $("mpPostsText").textContent = s.scopePosts;
+        $("mpRepostsText").textContent = s.scopeReposts;
+        $("mpSpeedLbl").textContent = s.speedLabel;
+        $("mpDelayLbl").textContent = s.speedDelay;
+        $("mpScrollLbl").textContent = s.speedScroll;
+        $("mpSpeedEst").textContent = s.speedWaitFmt(getDemoEstSec());
+        const speedLabels = { safe: s.speedSafe, balanced: s.speedBalanced, fast: s.speedFast, custom: s.speedCustom };
+        document.querySelectorAll(".mp-seg-btn").forEach(btn => {
+          const k = btn.dataset.speed;
+          btn.textContent = speedLabels[k];
+          btn.setAttribute("aria-pressed", k === speedMode ? "true" : "false");
+          btn.disabled = running;
+        });
+        $("mpCustom").hidden = speedMode !== "custom";
+        $("mpDelayMs").disabled = running;
+        $("mpScrollMs").disabled = running;
+        $("mpPreviewText").textContent = s.preview;
+        $("mpOneBtn").textContent = s.runOne;
+        $("mpRunBtn").textContent = s.runAll;
+        $("mpStopText").textContent = s.stop;
+        $("mpFoot").textContent = s.foot;
+        $("mpBadge").textContent = s[demoState] || s.ready;
+
+        if (demoMode === "processed") {
+          $("mpMeta").textContent = s.metaProcessed;
+          $("mpStat1").textContent = String(demoDeleted);
+          $("mpStat1Lbl").textContent = s.statDeleted;
+          $("mpStat2").textContent = String(demoUndone);
+          $("mpStat2Lbl").textContent = s.statUndone;
+        } else {
+          $("mpMeta").textContent = s.metaDetected;
+          $("mpStat1").textContent = String(postCount);
+          $("mpStat1Lbl").textContent = s.statPosts;
+          $("mpStat2").textContent = String(rtCount);
+          $("mpStat2Lbl").textContent = s.statReposts;
+        }
+
+        $("mpActions").hidden = running;
+        $("mpStopBtn").hidden = !running;
+        $("mpPosts").disabled = running;
+        $("mpReposts").disabled = running;
+        $("mpOneBtn").disabled = running || !list.length;
+        $("mpRunBtn").disabled = running || !list.length;
+
+        if (running && demoActive) {
+          $("mpCardTop").hidden = false;
+          $("mpKind").textContent = demoActive.rt ? s.activeUndo : s.activeDelete;
+          $("mpAuthor").textContent = "@" + demoActive.author;
+          $("mpText").textContent = s.activeHint;
+          $("mpHint").hidden = true;
+        } else if (demoResultKey) {
+          $("mpCardTop").hidden = true;
+          $("mpText").textContent = s[demoResultKey];
+          $("mpHint").hidden = true;
+        } else if (list[0]) {
+          $("mpCardTop").hidden = false;
+          $("mpKind").textContent = list[0].rt ? s.nextUndo : s.nextDelete;
+          $("mpAuthor").textContent = "@" + list[0].author;
+          $("mpText").textContent = list[0].snippet;
+          $("mpHint").textContent = s.scrollHint;
+          $("mpHint").hidden = false;
+        } else {
+          $("mpCardTop").hidden = true;
+          $("mpText").textContent = s.noItems;
+          $("mpHint").hidden = true;
+        }
+      }
+
+      function previewDemo() {
+        if (demoTimer) return;
+        demoMode = "detected";
+        demoResultKey = "";
+        demoState = demoCandidates().length ? "ready" : "empty";
+        renderDemo();
+      }
+
+      function stepDemo(single) {
+        if (demoTimer) return;
+        const list = demoCandidates();
+        if (!list.length) return;
+        demoMode = "processed";
+        demoState = "running";
+        demoResultKey = "";
+        demoActive = list[0];
+        renderDemo();
+
+        const runOneTick = () => {
+          const target = demoActive;
+          if (!target) return;
+          demoItems = demoItems.filter(item => item !== target);
+          if (target.rt) demoUndone++; else demoDeleted++;
+          if (single) {
+            demoTimer = null;
+            demoActive = null;
+            demoState = "done";
+            demoResultKey = "doneSingle";
+            renderDemo();
+            return;
+          }
+          const next = demoCandidates()[0];
+          if (!next) {
+            demoTimer = null;
+            demoActive = null;
+            demoState = "done";
+            demoResultKey = "doneAll";
+            renderDemo();
+            return;
+          }
+          demoActive = next;
+          renderDemo();
+          const tick = speedMode === "custom" ? 450 : DEMO_SPEEDS[speedMode].tickMs;
+          demoTimer = window.setTimeout(runOneTick, tick);
+        };
+
+        const firstTick = speedMode === "custom" ? 450 : Math.min(700, DEMO_SPEEDS[speedMode].tickMs);
+        demoTimer = window.setTimeout(runOneTick, firstTick);
+      }
+
+      function stopDemo() {
+        if (!demoTimer) return;
+        window.clearTimeout(demoTimer);
+        demoTimer = null;
+        demoActive = null;
+        demoState = "stopped";
+        demoResultKey = "stoppedMsg";
+        renderDemo();
+      }
+
+      function resetDemo() {
+        stopDemo();
+        demoItems = INITIAL_ITEMS.slice();
+        demoDeleted = 0;
+        demoUndone = 0;
+        demoMode = "detected";
+        demoResultKey = "";
+        $("mpPosts").checked = true;
+        $("mpReposts").checked = true;
+        demoState = "ready";
+        renderDemo();
+      }
+
+      async function copyText(btn, labelEl) {
+        const s = PAGE_COPY[lang];
+        const orig = labelEl.textContent;
+        if (!sourceCode) {
+          labelEl.textContent = s.copyFailed;
+          window.setTimeout(() => { labelEl.textContent = orig; }, 2200);
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(sourceCode);
+          labelEl.textContent = s.copied;
+          window.setTimeout(() => { labelEl.textContent = orig; }, 1800);
+        } catch {
+          const area = document.createElement("textarea");
+          area.value = sourceCode;
+          document.body.append(area);
+          area.select();
+          document.execCommand("copy");
+          area.remove();
+          labelEl.textContent = s.copied;
+          window.setTimeout(() => { labelEl.textContent = orig; }, 1800);
+        }
+      }
+
+      let pendingDemoClose = null;
+      function openDemoConfirm(single) {
+        if (demoTimer || pendingDemoClose || !demoCandidates().length) return;
+        const s = DEMO_COPY[lang];
+        const expected = "@alex_dev";
+        $("demoModalTitle").textContent = single ? s.cTitleOne : s.cTitleAll;
+        $("demoModalDesc").textContent = single ? s.cDescOne : s.cDescAll;
+        $("demoModalScopeLbl").textContent = s.cScopeLbl;
+        const ul = $("demoModalScopeList");
+        ul.replaceChildren();
+        if ($("mpPosts").checked) {
+          const li = document.createElement("li");
+          li.textContent = s.cScopePosts;
+          ul.append(li);
+        }
+        if ($("mpReposts").checked) {
+          const li = document.createElement("li");
+          li.textContent = s.cScopeReposts;
+          ul.append(li);
+        }
+        const speedNames = { safe: s.speedSafe, balanced: s.speedBalanced, fast: s.speedFast, custom: s.speedCustom };
+        const sLi = document.createElement("li");
+        sLi.textContent = s.speedNote(speedNames[speedMode], getDemoEstSec());
+        ul.append(sLi);
+        $("demoModalWarn").textContent = s.cWarn;
+        $("demoModalInputLbl").textContent = s.cInputLbl;
+        $("demoModalCancel").textContent = s.cCancel;
+        $("demoModalOk").textContent = single ? s.cOkOne : s.cOkAll;
+        const input = $("demoModalInput");
+        const okBtn = $("demoModalOk");
+        input.value = "";
+        input.dataset.match = "false";
+        okBtn.disabled = true;
+        $("demoBackdrop").hidden = false;
+
+        const isMatch = () => input.value.trim().toLowerCase() === expected;
+        const close = proceed => {
+          pendingDemoClose = null;
+          $("demoBackdrop").hidden = true;
+          input.oninput = null;
+          input.onkeydown = null;
+          okBtn.onclick = null;
+          $("demoModalCancel").onclick = null;
+          $("demoModalClose").onclick = null;
+          $("demoBackdrop").onclick = null;
+          if (proceed) stepDemo(single);
+        };
+        pendingDemoClose = close;
+        input.oninput = () => {
+          const matched = isMatch();
+          input.dataset.match = matched ? "true" : "false";
+          okBtn.disabled = !matched;
+        };
+        input.onkeydown = e => {
+          if (e.key === "Enter" && isMatch()) { e.preventDefault(); close(true); }
+          else if (e.key === "Escape") { e.preventDefault(); close(false); }
+        };
+        okBtn.onclick = () => { if (isMatch()) close(true); };
+        $("demoModalCancel").onclick = () => close(false);
+        $("demoModalClose").onclick = () => close(false);
+        $("demoBackdrop").onclick = e => { if (e.target === $("demoBackdrop")) close(false); };
+        requestAnimationFrame(() => input.focus());
+      }
+
+      document.querySelectorAll(".mp-seg-btn").forEach(btn => {
+        btn.onclick = () => {
+          if (demoTimer) return;
+          speedMode = btn.dataset.speed;
+          renderDemo();
+        };
+      });
+      $("mpDelayMs").oninput = () => { $("mpSpeedEst").textContent = DEMO_COPY[lang].speedWaitFmt(getDemoEstSec()); };
+      $("mpScrollMs").oninput = () => { $("mpSpeedEst").textContent = DEMO_COPY[lang].speedWaitFmt(getDemoEstSec()); };
+
+      $("pageLangBtn").onclick = () => { lang = lang === "en" ? "vi" : "en"; applyPageLang(); };
+      $("mpLangBtn").onclick = () => { lang = lang === "en" ? "vi" : "en"; applyPageLang(); };
+      $("mpPosts").onchange = previewDemo;
+      $("mpReposts").onchange = previewDemo;
+      $("mpPreviewBtn").onclick = previewDemo;
+      $("mpOneBtn").onclick = () => openDemoConfirm(true);
+      $("mpRunBtn").onclick = () => openDemoConfirm(false);
+      $("mpStopBtn").onclick = stopDemo;
+      $("resetDemoBtn").onclick = resetDemo;
+      $("heroCopyBtn").onclick = () => copyText($("heroCopyBtn"), $("heroCopyBtn").querySelector("span"));
+      $("copySourceBtn").onclick = () => copyText($("copySourceBtn"), $("copySourceBtn"));
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          if (pendingDemoClose) pendingDemoClose(false);
+          else if (demoTimer) stopDemo();
+        }
+      });
+
+      fetch("./x-f12.js")
+        .then(r => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.text();
+        })
+        .then(text => {
+          sourceCode = text;
+          $("codeView").textContent = text;
+          const lines = text.split(/\r?\n/).length;
+          const kb = (new Blob([text]).size / 1024).toFixed(1);
+          $("codeMeta").textContent = `${lines} lines · ${kb} KB`;
+        })
+        .catch(() => {
+          $("codeView").textContent = PAGE_COPY[lang].fileFallback;
+        });
+
+      renderDemo();
+    })();
+  </script>
+</body>
+</html>
