@@ -7,7 +7,7 @@ A free, self-contained DevTools Console script that opens a floating Shadow DOM 
 
 | Preview & speed controls | Custom confirmation dialog | Running state |
 | :---: | :---: | :---: |
-| ![X-F12 preview panel with speed presets and redacted handle](./assets/panel-preview.png) | ![X-F12 dark confirmation modal with redacted handle](./assets/confirm-modal.png) | ![X-F12 running state with redacted handle](./assets/panel-running.png) |
+| ![X-F12 preview panel with speed presets and redacted handle](./assets/panel-preview.png) | ![X-F12 dark confirmation modal with redacted handle](./assets/confirm-modal.png) | ![X-F12 running state with redacted handle](./assets/panel-running-v2.png) |
 
 ---
 
