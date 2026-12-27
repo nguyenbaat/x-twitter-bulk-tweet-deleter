@@ -13,9 +13,11 @@
   }
 
   const startPath = location.pathname;
-  const path = startPath.match(/^\/([a-z0-9_]{1,15})(\/with_replies)?\/?$/i);
+  const path = startPath.match(/^\/([a-z0-9_]{1,15})(\/(with_replies|reposts))?\/?$/i);
   const me = path?.[1].toLowerCase();
-  const isReplies = Boolean(path?.[2]);
+  const subTab = (path?.[3] || "").toLowerCase();
+  const isReplies = subTab === "with_replies";
+  const isReposts = subTab === "reposts";
 
   const all = (s, parent = document) => Array.from(parent.querySelectorAll(s));
   const visible = el => el?.isConnected && el.getClientRects().length > 0
@@ -38,6 +40,7 @@
       panelLabel: "X profile cleanup panel",
       tabPosts: "Posts",
       tabReplies: "Replies",
+      tabReposts: "Reposts",
       statusReady: "Ready",
       statusEmpty: "No match",
       statusRunning: "Running",
@@ -77,7 +80,7 @@
       runAll: "Run all",
       stop: "Stop",
       disclaimer: "Permanent deletion. X may suspend accounts using automation. Back up your archive first.",
-      wrongPage: "Could not verify your account. Open your own Profile on x.com, select Posts or Replies, wait for it to load, then run again. If this persists, your current X layout is unsupported.",
+      wrongPage: "Could not verify your account. Open your own Profile on x.com, select Posts, Replies, or Reposts, wait for it to load, then run again. If this persists, your current X layout is unsupported.",
       confirmTitleOne: "Confirm single item",
       confirmTitleAll: "Confirm full run",
       confirmDescOne: "Only the first matching item will be processed.",
@@ -113,6 +116,7 @@
       panelLabel: "Bảng dọn bài hồ sơ X",
       tabPosts: "Bài đăng",
       tabReplies: "Câu trả lời",
+      tabReposts: "Đăng lại",
       statusReady: "Sẵn sàng",
       statusEmpty: "Trống",
       statusRunning: "Đang chạy",
@@ -152,7 +156,7 @@
       runAll: "Chạy hết",
       stop: "Dừng",
       disclaimer: "Xoá là vĩnh viễn. X có thể đình chỉ tài khoản dùng tự động hoá. Nên sao lưu trước.",
-      wrongPage: "Chưa xác minh được tài khoản. Mở Hồ sơ của chính bạn trên x.com, chọn Bài đăng hoặc Câu trả lời, chờ tải xong rồi chạy lại.",
+      wrongPage: "Chưa xác minh được tài khoản. Mở Hồ sơ của chính bạn trên x.com, chọn Bài đăng, Câu trả lời hoặc Bài đăng lại, chờ tải xong rồi chạy lại.",
       confirmTitleOne: "Xác nhận xử lý 1 mục",
       confirmTitleAll: "Xác nhận chạy toàn bộ",
       confirmDescOne: "Chỉ xử lý mục phù hợp đầu tiên.",
@@ -857,7 +861,7 @@
   );
 
   const postsBox = el("input", { type: "checkbox" });
-  postsBox.checked = true;
+  postsBox.checked = !isReposts;
   const postsText = el("span");
   const postsLabel = el("label", { class: "check-row" }, postsBox, postsText);
 
@@ -1118,7 +1122,7 @@
     const s = t();
     panel.setAttribute("aria-label", s.panelLabel);
     panel.dataset.state = view.state;
-    tabEl.textContent = isReplies ? s.tabReplies : s.tabPosts;
+    tabEl.textContent = isReposts ? s.tabReposts : (isReplies ? s.tabReplies : s.tabPosts);
     langBtn.textContent = lang.toUpperCase();
     langBtn.title = s.switchLang;
     langBtn.setAttribute("aria-label", s.switchLang);

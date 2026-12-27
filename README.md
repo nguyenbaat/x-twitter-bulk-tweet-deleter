@@ -14,7 +14,7 @@ A free, self-contained browser console script that opens a floating Shadow DOM c
 
 ## Features
 
-- **Account-ownership check:** Runs only when the URL matches your signed-in profile link on `x.com/<handle>` or `/with_replies`.
+- **Account-ownership check:** Runs only when the URL matches your signed-in profile link on `x.com/<handle>`, `/with_replies`, or `/reposts`.
 - **Preview before deleting:** Pasting the script only opens the panel. Review detected counts and inspect the next item before taking action.
 - **Scoped cleanup:** Toggle posts/quotes/replies and reposts independently.
 - **Test single items first:** Use **Run 1** to verify behavior on one item before choosing **Run all**.
@@ -25,20 +25,25 @@ A free, self-contained browser console script that opens a floating Shadow DOM c
 ## How to Delete Tweets on X for Free
 
 1. Request and download your X archive first as a backup (**Settings → Your account → Download an archive of your data**).
-2. Open your own profile on `https://x.com/<your-handle>` and wait for posts to finish loading.
-3. Press `F12` to open DevTools → **Console**, paste the contents of [`x-f12.js`](./x-f12.js), and press `Enter`.
-   - Tip: Save it once in **Sources → Snippets** (Chrome/Edge) to rerun anytime without copy-pasting again.
-4. Confirm the detected counts in the floating panel and click **Run 1** to test on your first post.
-5. Type `@<your-handle>` in the confirmation dialog to execute.
+2. Open your own profile on `https://x.com/<your-handle>` (or `/with_replies` / `/reposts`) and wait for items to finish loading.
+3. Copy the script from the [GitHub Pages site](https://nguyenbaat.github.io/x-twitter-bulk-tweet-deleter/) or open [raw `x-f12.js`](https://raw.githubusercontent.com/nguyenbaat/x-twitter-bulk-tweet-deleter/main/x-f12.js) and press `Ctrl+A` then `Ctrl+C`.
+4. Open DevTools and run the script:
+   - **Windows / Linux:** Press `F12` (or `Ctrl+Shift+I`), then select the **Console** tab.
+   - **macOS:** Press `Cmd+Option+I`, then select the **Console** tab.
+   - If Chrome or Edge blocks pasting with a warning (*"Don't paste code into the DevTools Console..."*), type `allow pasting` in the Console and press `Enter` first.
+   - Click after the `>` prompt, press `Ctrl+V` (`Cmd+V` on macOS), and press `Enter`.
+   - You will see `undefined` printed in the Console — that is normal, and the dark floating panel will appear in the bottom-right corner.
+   - **Optional (reuse offline without re-pasting):** In DevTools go to **Sources → Snippets → + New snippet**, name it `x-f12`, paste `x-f12.js`, press `Ctrl+S` to save, then right-click → **Run** (or `Ctrl+Enter`) whenever you open your profile.
+5. Confirm the detected counts in the floating panel and click **Run 1** to test on your first item.
+6. Type `@<your-handle>` in the confirmation dialog to execute.
 
 > **Note:** `x.com` may block remote `fetch()` and `eval()` calls via Content Security Policy (CSP). Copy-pasting directly from the [GitHub Pages site](https://nguyenbaat.github.io/x-twitter-bulk-tweet-deleter/) or saving a DevTools Snippet avoids CSP issues reliably.
 
 ## How to Bulk Delete Tweets and Retweets
 
-1. On your **Posts** tab (`https://x.com/<your-handle>`), keep both checkboxes enabled:
-   - **Delete my posts, quotes, and replies**
-   - **Undo my reposts**
-   *(Or uncheck one to target only tweets or only reposts.)*
+1. Open either:
+   - **Posts tab** (`https://x.com/<your-handle>`) — both checkboxes start enabled (**Delete my posts, quotes, and replies** and **Undo my reposts**).
+   - **Reposts tab** (`https://x.com/<your-handle>/reposts`) — only **Undo my reposts** starts enabled by default for safety.
 2. Choose a speed preset. Start with **Safe** for large accounts to reduce rate-limit pressure.
 3. Click **Preview** to verify the first matched item and total count currently in view.
 4. Click **Run all** and type `@<your-handle>` to confirm. The panel automatically scrolls to load and process older items visible on the timeline.
@@ -56,7 +61,8 @@ Only replies authored by your verified handle are targeted; other users' posts s
 
 1. Run the script on **Posts** (`https://x.com/<your-handle>`) until no more items appear, then reload the page to verify.
 2. Repeat on **Replies** (`https://x.com/<your-handle>/with_replies`).
-3. Scroll down manually if X temporarily pauses lazy loading, then click **Preview** again to resume.
+3. Repeat on **Reposts** (`https://x.com/<your-handle>/reposts`) to clear remaining reposts.
+4. Scroll down manually if X temporarily pauses lazy loading, then click **Preview** again to resume.
 
 ## How It Works
 
