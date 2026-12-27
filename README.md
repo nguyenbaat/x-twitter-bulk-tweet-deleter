@@ -25,19 +25,20 @@ A free, self-contained DevTools Console script that opens a floating Shadow DOM 
 
 ## 🚀 How to Delete Tweets on X for Free
 
-1. **Back up your X archive:**
-   - Go to **Settings → Your account → Download an archive of your data**.
-2. **Copy [`x-f12.js`](./x-f12.js):**
-   - Open the [Live Copy Page](https://nguyenbaat.github.io/x-twitter-bulk-tweet-deleter/) and click **Copy script**
-   - Or open [raw `x-f12.js`](https://raw.githubusercontent.com/nguyenbaat/x-twitter-bulk-tweet-deleter/main/x-f12.js), then press `Ctrl+A` → `Ctrl+C` (`Cmd+A` → `Cmd+C` on macOS)
-3. **Paste into DevTools (`F12`):**
-   - Open your profile at `https://x.com/<your-handle>` and wait for posts to load
-   - Press `F12` / `Ctrl+Shift+I` on Windows & Linux (`Cmd+Option+I` on macOS) → **Console**
-   - If Chrome or Edge warns *"Don't paste code..."*, type `allow pasting` and press `Enter` first
-   - Click after `>`, paste (`Ctrl+V` / `Cmd+V`), and press `Enter` *(seeing `undefined` is normal)*
-   - *Optional:* Save once under **Sources → Snippets → + New snippet** to run offline anytime
-4. **Preview, test 1, and confirm:**
-   - Check the detected count, click **Run 1** first, then type `@<your-handle>` in the dialog to start.
+1. **Back up your X archive** in **Settings → Your account → Download an archive of your data**.
+2. **Copy [`x-f12.js`](./x-f12.js)** from the [Live Copy Page](https://nguyenbaat.github.io/x-twitter-bulk-tweet-deleter/) (**Copy script**), or open [raw `x-f12.js`](https://raw.githubusercontent.com/nguyenbaat/x-twitter-bulk-tweet-deleter/main/x-f12.js) and press `Ctrl+A` → `Ctrl+C` (`Cmd+A` → `Cmd+C` on macOS).
+3. **Open your profile** at `https://x.com/<your-handle>` and wait for posts to load.
+4. **Open DevTools → Console** with `F12` or `Ctrl+Shift+I` on Windows & Linux (`Cmd+Option+I` on macOS).
+5. **Allow pasting (first time only):** if Chrome or Edge shows *"Don't paste code..."*, type the command below and press `Enter`:
+
+   ```text
+   allow pasting
+   ```
+
+6. **Paste and run:** click after `>`, press `Ctrl+V` (`Cmd+V` on macOS), and press `Enter` *(seeing `undefined` is normal)*.
+7. **Preview, test 1, and confirm:** verify the detected count, click **Run 1** first, then type `@<your-handle>` in the dialog to start.
+
+**Tip (reuse offline):** Save [`x-f12.js`](./x-f12.js) once in **Sources → Snippets → + New snippet** to run it anytime without copying again.
 
 > **Note:** `x.com` may block remote `fetch()` / `eval()` calls via CSP. Copy-pasting or using a DevTools Snippet always works.
 
@@ -45,9 +46,12 @@ A free, self-contained DevTools Console script that opens a floating Shadow DOM 
 
 ## How to Bulk Delete Tweets and Retweets
 
-1. Open your target tab:
-   - **Posts:** `https://x.com/<your-handle>` — both checkboxes start enabled.
-   - **Reposts:** `https://x.com/<your-handle>/reposts` — only **Undo my reposts** starts enabled for safety.
+| Tab | URL | Default checkboxes |
+| --- | --- | --- |
+| **Posts** | `https://x.com/<your-handle>` | Both enabled (**Delete my posts...** & **Undo my reposts**) |
+| **Reposts** | `https://x.com/<your-handle>/reposts` | **Undo my reposts** only |
+
+1. Open your target tab from the table above and run [`x-f12.js`](./x-f12.js).
 2. Pick a speed preset *(start with **Safe** for large accounts)*.
 3. Click **Preview** to inspect the detected counts and first matched item.
 4. Click **Run all** and type `@<your-handle>` to confirm. The panel scrolls automatically to load older items.
