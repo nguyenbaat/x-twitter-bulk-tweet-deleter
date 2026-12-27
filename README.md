@@ -1,7 +1,8 @@
 # Delete Tweets on X (Twitter) for Free – Bulk Tweet Deleter
 
-A free, self-contained DevTools Console script that opens a floating Shadow DOM panel on your own `x.com` profile to preview and bulk delete posts, replies, and reposts — **no API key required**.
+A free, browser-based X (Twitter) bulk tweet deleter that runs directly in your browser console (`F12`). **No Chrome extension download, no software installation, and no API key required** — paste one self-contained script on your own `x.com` profile to preview and delete tweets, replies, and reposts.
 
+- **Zero install:** No browser extension, ZIP file, app, or extra permissions needed
 - **Quick links:** [Live Copy Page](https://nguyenbaat.github.io/x-twitter-bulk-tweet-deleter/) · [Raw `x-f12.js`](https://raw.githubusercontent.com/nguyenbaat/x-twitter-bulk-tweet-deleter/main/x-f12.js) · [MIT License](./LICENSE)
 - **Languages:** English default with live `EN / VI` toggle · supports English and Vietnamese `x.com` UIs
 
@@ -13,6 +14,7 @@ A free, self-contained DevTools Console script that opens a floating Shadow DOM 
 
 ## ✨ Features
 
+- **No extension or installation:** Runs directly in Chrome, Edge, or Firefox DevTools Console — nothing to download, unpack, or install.
 - **Account-ownership check:** Runs only on your own `x.com/<handle>`, `/with_replies`, or `/reposts` tab.
 - **Preview first:** Pasting the script only opens the panel; nothing is deleted automatically.
 - **Scoped cleanup:** Toggle **posts/quotes/replies** and **reposts** independently.
@@ -116,6 +118,13 @@ Runs locally inside a Shadow DOM overlay (`#x-f12-review-local`) so styles stay 
 ---
 
 ## ❓ Frequently Asked Questions
+
+<details>
+<summary><strong>Do I need to download an extension or install anything?</strong></summary>
+
+No. There is no Chrome extension, desktop app, ZIP file, or npm package to install. Just paste [`x-f12.js`](./x-f12.js) into your browser's DevTools Console (`F12`) and remove tweets directly from `x.com`.
+
+</details>
 
 <details>
 <summary><strong>Can I delete all my tweets for free?</strong></summary>

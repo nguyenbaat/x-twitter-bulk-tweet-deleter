@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Delete Tweets on X (Twitter) for Free – Bulk Tweet Deleter (X-F12)</title>
-  <meta name="description" content="Free local DevTools Console script to bulk delete tweets, replies, and reposts on X (Twitter) with no API key required. Custom confirmation dialog, speed controls, and EN/VI toggle.">
+  <meta name="description" content="Free bulk tweet deleter for X (Twitter) that runs directly in your browser console (F12). No extension download, no installation, and no API key required. Delete tweets, replies, and reposts safely.">
   <style>
     :root {
       --bg: #08090b;
@@ -741,7 +741,7 @@
             </button>
             <a class="btn" href="./x-f12.js" download="x-f12.js" data-i18n="downloadJs">Download x-f12.js</a>
           </div>
-          <p class="hero-note" data-i18n="heroNote">DOM only. No API tokens, cookies, build step, or external requests.</p>
+          <p class="hero-note" data-i18n="heroNote">No extension, no install, no API key. Runs directly in your browser console.</p>
         </div>
 
         <div class="stage" aria-label="Interactive panel preview">
@@ -975,17 +975,17 @@
           copied: "Copied",
           copyFailed: "Open x-f12.js to copy",
           downloadJs: "Download x-f12.js",
-          heroNote: "DOM only. No API tokens, cookies, build step, or external requests.",
+          heroNote: "No extension, no install, no API key. Runs directly in your browser console.",
           previewLabel: "Interactive preview (sample data)",
           resetPreview: "Reset",
           howTitle: "How to use",
           howDesc: "Copy and paste directly into DevTools to avoid X Content Security Policy restrictions on remote script execution.",
           step1Title: "Open your profile on x.com",
-          step1Body: "Go to https://x.com/<your-handle> or /with_replies and wait for your timeline to finish loading.",
+          step1Body: "Go to https://x.com/<your-handle>, /with_replies, or /reposts and wait for your timeline to finish loading.",
           step2Title: "Paste into DevTools Console",
-          step2Body: "Press F12, open Console, paste x-f12.js, and press Enter. Or save it once inside Sources → Snippets to reuse offline.",
+          step2Body: "Press F12, open Console (type allow pasting if prompted), paste x-f12.js, and press Enter. No extension needed.",
           step3Title: "Preview, test 1, then run",
-          step3Body: "Check the detected count and preview card. Try Run 1 first, then type @your-handle in the prompt to confirm.",
+          step3Body: "Check the detected count and preview card. Try Run 1 first, then type @your-handle in the confirmation dialog.",
           cspNote: "<strong>About GitHub raw loading:</strong> X may block <code>fetch()</code> and <code>eval()</code> through CSP headers. Copy-pasting from this page (or saving a Chrome/Edge DevTools Snippet) is the reliable path that always works.",
           sourceTitle: "Source code",
           sourceDesc: "Inspect the full script before running it. English is active by default, with an EN/VI toggle inside the panel.",
@@ -1016,17 +1016,17 @@
           copied: "Đã chép",
           copyFailed: "Mở x-f12.js để chép",
           downloadJs: "Tải x-f12.js",
-          heroNote: "Thuần DOM. Không token API, cookie, bước build hay máy chủ ngoài.",
+          heroNote: "Không cần extension, không cài đặt, không API key. Chạy thẳng trên Console trình duyệt.",
           previewLabel: "Xem trước tương tác (dữ liệu mẫu)",
           resetPreview: "Đặt lại",
           howTitle: "Cách dùng",
           howDesc: "Nên sao chép và dán trực tiếp vào DevTools để tránh lỗi CSP trên x.com khi gọi script từ xa.",
           step1Title: "Mở hồ sơ của bạn trên x.com",
-          step1Body: "Truy cập https://x.com/<username> hoặc /with_replies và chờ trang tải xong bài viết.",
+          step1Body: "Truy cập https://x.com/<username>, /with_replies hoặc /reposts và chờ trang tải xong bài viết.",
           step2Title: "Dán vào DevTools Console",
-          step2Body: "Nhấn F12, mở Console, dán x-f12.js rồi nhấn Enter. Hoặc lưu 1 lần trong Sources → Snippets để dùng lại ngoại tuyến.",
+          step2Body: "Nhấn F12, mở Console (gõ allow pasting nếu trình duyệt hỏi), dán x-f12.js rồi nhấn Enter. Không cần extension.",
           step3Title: "Xem lại, thử 1 mục rồi chạy",
-          step3Body: "Kiểm tra bộ đếm và thẻ xem trước. Nên thử 1 mục trước, sau đó gõ @username để xác nhận.",
+          step3Body: "Kiểm tra bộ đếm và thẻ xem trước. Nên thử 1 mục trước, sau đó gõ @username trong hộp thoại xác nhận.",
           cspNote: "<strong>Lưu ý khi gọi link Raw GitHub:</strong> x.com có thể chặn <code>fetch()</code> và <code>eval()</code> bằng CSP. Dán trực tiếp từ trang này (hoặc lưu thành DevTools Snippet) là cách ổn định nhất.",
           sourceTitle: "Mã nguồn",
           sourceDesc: "Xem toàn bộ code trước khi chạy. Mặc định tiếng Anh và có nút đổi EN/VI ngay trên bảng.",
